@@ -2,20 +2,24 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FRED</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3d3a98">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FREJA</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#fff;--deep:#3b3a9a;--field:#fff;--top:#3d3a98;--bot:#1b86d8}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#101030;font-family:Montserrat,system-ui,sans-serif;color:var(--ink)}
-body{display:flex;justify-content:center}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#3d3a98;font-family:Montserrat,system-ui,sans-serif;color:var(--ink)}
+body{position:fixed;inset:0;width:100%;display:flex;justify-content:center}
 #app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--top),#2d62bf 50%,var(--bot))}
 header{position:absolute;top:0;left:0;right:0;height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.04em;z-index:5}
 header .back,header .more{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);font-size:22px;line-height:1;cursor:pointer}
 header .back{left:16px}
 header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-radius:50%;font-size:14px;display:none;align-items:center;justify-content:center;letter-spacing:1px}
-.screen{position:absolute;inset:0;padding:calc(56px + env(safe-area-inset-top,0px)) 16px 84px;display:none;overflow:auto}
+.screen{position:absolute;inset:0;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(82px + env(safe-area-inset-bottom,0px));display:none;overflow:hidden}
 .screen.on{display:block}
 /* home */
 .idcard{margin-top:70px;height:150px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,#1a4fd0,#1e8be8 60%,#4cc0f5);box-shadow:0 8px 24px #0004}
@@ -35,11 +39,11 @@ header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-ra
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .btn{height:40px;border:0;border-radius:8px;background:#3d3a98;color:#fff;font:600 10px Montserrat,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0003}
 /* pass */
-#pass{padding-top:calc(56px + env(safe-area-inset-top,0px));text-align:center;overflow:hidden}
-#pass .av{width:164px;height:164px;border-radius:50%;background:#000;margin:6px auto 22px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66}
+#pass{text-align:center}#pass.on{display:flex;flex-direction:column}
+#pass .av{width:clamp(110px,22vh,164px);height:clamp(110px,22vh,164px);flex-shrink:0;border-radius:50%;background:#000;margin:0 auto 20px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66}
 #pass p{font-size:13px;margin-bottom:11px;font-weight:400}
 #pass b{font-weight:700}
-.panel{position:absolute;left:16px;right:16px;bottom:30px;background:#3d3a98;border-radius:10px;padding:10px 10px 8px;box-shadow:0 6px 18px #0004}
+.panel{flex-shrink:0;margin:auto 0 0;background:#3d3a98;border-radius:10px;padding:10px 10px 8px;box-shadow:0 6px 18px #0004}
 .meta{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:left;padding:2px 6px 8px}
 .meta small{display:block;font-size:10px;font-weight:500;opacity:.85}
 .meta strong{font-size:15px;font-weight:600}
@@ -48,10 +52,9 @@ header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-ra
 #qr{display:block;width:150px;height:150px;margin:0 auto 10px;image-rendering:pixelated}
 .qrbox .pn{font-size:12px;font-weight:700}
 .panel .url{font-size:10px;margin-top:8px}
-.demo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;background:#ffffff26;border:1px solid #fff8;padding:3px 10px;border-radius:99px;z-index:6;display:none;letter-spacing:.02em}
+.demo{align-self:center;flex-shrink:0;font-size:10px;font-weight:700;background:#ffffff26;border:1px solid #fff8;padding:3px 10px;border-radius:99px;margin:4px 0 14px;letter-spacing:.02em}
 #pc{position:absolute;inset:0;pointer-events:none;z-index:1}
 #pass>*:not(#pc){position:relative;z-index:2}
-#pass .panel{position:absolute}
 /* tab bar */
 nav{position:absolute;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;display:flex;justify-content:space-around;align-items:center;z-index:5}
 nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 10px Montserrat,sans-serif;color:#333;cursor:pointer;padding:8px 10px}
@@ -62,8 +65,7 @@ nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
 </head>
 <body>
 <div id="app">
-  <header><span class="back" id="back">&#8249;</span><span id="title">FRED</span><span class="more" id="more">&middot;&middot;&middot;</span></header>
-  <div class="demo" id="demo">DEMO – inte ett riktigt ID</div>
+  <header><span class="back" id="back">&#8249;</span><span id="title">FREJA</span><span class="more" id="more">&middot;&middot;&middot;</span></header>
 
   <section class="screen on" id="home">
     <div class="idcard" id="card">
@@ -89,6 +91,7 @@ nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
 
   <section class="screen" id="pass">
     <canvas id="pc"></canvas>
+    <div class="demo">DEMO – inte ett riktigt ID</div>
     <div class="av"></div>
     <p>Giltigt t o m: <b id="vd">2029-02-03</b></p>
     <p>Efternamn: <b id="vl">Dömd</b></p>
@@ -124,9 +127,8 @@ function show(name){
   const target=(name==='scan'||name==='explore')?'home':name;
   $(target).classList.add('on');
   const isPass=name==='pass';
-  $('title').textContent=isPass?'FRED+':'FRED';
+  $('title').textContent=isPass?'FREJA+':'FREJA';
   $('more').style.display=isPass?'flex':'none';
-  $('demo').style.display=isPass?'block':'none';
   $('back').style.visibility=name==='home'?'hidden':'visible';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name||(isPass&&b.dataset.go==='home')));
   clearInterval(timer);cancelAnimationFrame(raf);
