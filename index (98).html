@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRED</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--deep:#3b3a9a;--field:#fff;--top:#3d3a98;--bot:#1b86d8}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#101030;font-family:Montserrat,system-ui,sans-serif;color:var(--ink)}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--top),#2d62bf 50%,var(--bot))}
+header{position:absolute;top:0;left:0;right:0;height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.04em;z-index:5}
+header .back,header .more{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);font-size:22px;line-height:1;cursor:pointer}
+header .back{left:16px}
+header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-radius:50%;font-size:14px;display:none;align-items:center;justify-content:center;letter-spacing:1px}
+.screen{position:absolute;inset:0;padding:calc(56px + env(safe-area-inset-top,0px)) 16px 84px;display:none;overflow:auto}
+.screen.on{display:block}
+/* home */
+.idcard{margin-top:70px;height:150px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,#1a4fd0,#1e8be8 60%,#4cc0f5);box-shadow:0 8px 24px #0004}
+.idcard .av{position:absolute;left:14px;top:14px;width:52px;height:52px;border-radius:50%;background:#000;border:2px solid #5aa2ff}
+.idcard .t{position:absolute;left:14px;bottom:30px;font-weight:700;font-size:14px}
+.idcard .n{position:absolute;left:14px;bottom:12px;font-size:14px;font-weight:400}
+.idcard .plus{position:absolute;right:56px;top:18px;display:grid;grid-template-columns:repeat(4,12px);gap:6px;opacity:.5;font-weight:700;font-size:16px;line-height:12px}
+.idcard .ring{position:absolute;right:-14px;bottom:-14px;width:84px;height:84px;border-radius:50%;background:conic-gradient(#fff6,#0a2a8a,#fff6,#0a2a8a,#fff6);border:6px solid #ffffff55}
+.idcard .swoosh{position:absolute;left:90px;top:40px;width:150px;height:80px;border-radius:50%;background:linear-gradient(90deg,#fff5,#fff0);transform:rotate(-14deg)}
+/* settings */
+.inp{display:block;width:100%;height:40px;border:2px solid transparent;border-radius:10px;background:var(--field);font:700 11px Montserrat,sans-serif;padding:0 14px;color:#111;outline:none;margin-bottom:16px}
+.inp::placeholder{color:#8a8a8a;font-weight:600;font-size:10px}
+.inp:focus{border-color:#2a8cff;box-shadow:0 0 0 2px #2a8cff55}
+.row{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.big{font-size:34px;font-weight:700;text-align:center;margin:6px 0 14px;letter-spacing:-.01em}
+.ph{width:96px;height:96px;border-radius:50%;background:#000;border:2px solid #fff;margin:0 auto 20px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn{height:40px;border:0;border-radius:8px;background:#3d3a98;color:#fff;font:600 10px Montserrat,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0003}
+/* pass */
+#pass{padding-top:calc(56px + env(safe-area-inset-top,0px));text-align:center;overflow:hidden}
+#pass .av{width:164px;height:164px;border-radius:50%;background:#000;margin:6px auto 22px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66}
+#pass p{font-size:13px;margin-bottom:11px;font-weight:400}
+#pass b{font-weight:700}
+.panel{position:absolute;left:16px;right:16px;bottom:30px;background:#3d3a98;border-radius:10px;padding:10px 10px 8px;box-shadow:0 6px 18px #0004}
+.meta{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:left;padding:2px 6px 8px}
+.meta small{display:block;font-size:10px;font-weight:500;opacity:.85}
+.meta strong{font-size:15px;font-weight:600}
+.meta sub{font-size:8px;vertical-align:baseline;margin-left:1px}
+.qrbox{background:#fff;border-radius:10px;padding:14px 14px 8px;color:#3d3a98}
+#qr{display:block;width:150px;height:150px;margin:0 auto 10px;image-rendering:pixelated}
+.qrbox .pn{font-size:12px;font-weight:700}
+.panel .url{font-size:10px;margin-top:8px}
+.demo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;background:#ffffff26;border:1px solid #fff8;padding:3px 10px;border-radius:99px;z-index:6;display:none;letter-spacing:.02em}
+#pc{position:absolute;inset:0;pointer-events:none;z-index:1}
+#pass>*:not(#pc){position:relative;z-index:2}
+#pass .panel{position:absolute}
+/* tab bar */
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;display:flex;justify-content:space-around;align-items:center;z-index:5}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 10px Montserrat,sans-serif;color:#333;cursor:pointer;padding:8px 10px}
+nav button svg{width:24px;height:24px;stroke:#333;fill:none;stroke-width:1.5}
+nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
+@media (prefers-reduced-motion:reduce){#pc{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span class="back" id="back">&#8249;</span><span id="title">FRED</span><span class="more" id="more">&middot;&middot;&middot;</span></header>
+  <div class="demo" id="demo">DEMO – inte ett riktigt ID</div>
+
+  <section class="screen on" id="home">
+    <div class="idcard" id="card">
+      <div class="av"></div><div class="swoosh"></div>
+      <div class="plus">+++<br>+++<br>+++<br>+++</div><div class="ring"></div>
+      <div class="t">ID-kort</div><div class="n" id="cardName">Åklagaren</div>
+    </div>
+  </section>
+
+  <section class="screen" id="settings">
+    <div style="height:70px"></div>
+    <input class="inp" id="fn" placeholder="Namn" autocomplete="off">
+    <input class="inp" id="ln" placeholder="Efternamn" autocomplete="off">
+    <div class="row">
+      <input class="inp" id="pn" placeholder="Personnummer" inputmode="numeric" autocomplete="off">
+      <input class="inp" id="age" placeholder="Ålder" inputmode="numeric" autocomplete="off">
+      <input class="inp" id="pin" placeholder="2244" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="big" id="big">Ingen ålder</div>
+    <div class="ph"></div>
+    <div class="btns"><button class="btn" id="save">Spara Ändringar</button><button class="btn">Nytt Foto</button></div>
+  </section>
+
+  <section class="screen" id="pass">
+    <canvas id="pc"></canvas>
+    <div class="av"></div>
+    <p>Giltigt t o m: <b id="vd">2029-02-03</b></p>
+    <p>Efternamn: <b id="vl">Dömd</b></p>
+    <p>Namn: <b id="vf">Åklagaren</b></p>
+    <p>Ålder: <b id="va">25</b></p>
+    <div class="panel">
+      <div class="meta">
+        <div><small>Tid</small><strong id="tt">09:24:41</strong></div>
+        <div><small>Datum</small><strong id="dd">20 Feb</strong></div>
+        <div><small>Giltig i</small><strong><span id="left">120</span><sub id="sek"></sub></strong></div>
+      </div>
+      <div class="qrbox"><canvas id="qr" width="150" height="150"></canvas><div class="pn">Personnummer: <span id="vp">2000-0000</span></div></div>
+      <div class="url">Kolla ID på: fake.fake.com</div>
+    </div>
+  </section>
+
+  <nav>
+    <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hem</button>
+    <button data-go="scan"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Skanna</button>
+    <button data-go="explore"><svg viewBox="0 0 24 24"><path d="M21 3L3 11l7 3 3 7z"/></svg>Utforska</button>
+    <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Inställningar</button>
+  </nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const state={fn:'Åklagaren',ln:'Dömd',pn:'2000-0000',age:'25'};
+let timer=null,raf=null;
+const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+
+function show(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  const target=(name==='scan'||name==='explore')?'home':name;
+  $(target).classList.add('on');
+  const isPass=name==='pass';
+  $('title').textContent=isPass?'FRED+':'FRED';
+  $('more').style.display=isPass?'flex':'none';
+  $('demo').style.display=isPass?'block':'none';
+  $('back').style.visibility=name==='home'?'hidden':'visible';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name||(isPass&&b.dataset.go==='home')));
+  clearInterval(timer);cancelAnimationFrame(raf);
+  if(isPass){startPass()}
+  if(name==='home')$('cardName').textContent=state.fn;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('back').onclick=()=>show('home');
+$('card').onclick=()=>show('pass');
+$('more').onclick=()=>show('settings');
+$('age').addEventListener('input',()=>{$('big').textContent=$('age').value.trim()?$('age').value.trim()+' år':'Ingen ålder'});
+$('save').onclick=()=>{
+  state.fn=$('fn').value.trim()||state.fn;
+  state.ln=$('ln').value.trim()||state.ln;
+  state.pn=$('pn').value.trim()||state.pn;
+  state.age=$('age').value.trim()||state.age;
+  show('pass');
+};
+
+/* seeded decorative QR-style pattern (not a real, scannable code) */
+function drawQR(seed){
+  const c=$('qr'),x=c.getContext('2d'),N=25,s=c.width/N;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#3d3a98';
+  let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
+  const finder=(ox,oy)=>{x.fillRect(ox*s,oy*s,7*s,7*s);x.fillStyle='#fff';x.fillRect((ox+1)*s,(oy+1)*s,5*s,5*s);x.fillStyle='#3d3a98';x.fillRect((ox+2)*s,(oy+2)*s,3*s,3*s)};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const inF=(i<8&&j<8)||(i>N-9&&j<8)||(i<8&&j>N-9);
+    if(!inF&&rnd()>.52)x.fillRect(i*s,j*s,s,s);
+  }
+  x.fillStyle='#fff';[[0,0],[N-8,0],[0,N-8]].forEach(([a,b])=>x.fillRect(a*s,b*s,8*s,8*s));
+  x.fillStyle='#3d3a98';finder(0,0);finder(N-7,0);finder(0,N-7);
+}
+
+function startPass(){
+  $('vf').textContent=state.fn;$('vl').textContent=state.ln;$('va').textContent=state.age;$('vp').textContent=state.pn;
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  const end=new Date(now);end.setFullYear(end.getFullYear()+4);
+  $('vd').textContent=end.getFullYear()+'-'+pad(end.getMonth()+1)+'-'+pad(end.getDate());
+  let left=120;
+  const tick=()=>{
+    const d=new Date();
+    $('tt').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+    $('dd').textContent=d.getDate()+' '+months[d.getMonth()];
+    $('left').textContent=left;$('sek').textContent=left<120?'sek':'';
+    drawQR(state.fn+state.ln+state.pn+Math.floor(Date.now()/1000));
+    left=left>0?left-1:120;
+  };
+  tick();timer=setInterval(tick,1000);
+  particles();
+}
+
+/* floating particles */
+function particles(){
+  const cv=$('pc'),ctx=cv.getContext('2d');
+  const r=$('app').getBoundingClientRect();
+  cv.width=r.width;cv.height=r.height;
+  const P=Array.from({length:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.6+.8,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:Math.random()*.6+.3}));
+  const loop=()=>{
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of P){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle='rgba(255,255,255,'+p.a+')';ctx.fill();
+    }
+    raf=requestAnimationFrame(loop);
+  };
+  loop();
+}
+show('home');
+</script>
+</body>
+</html>
