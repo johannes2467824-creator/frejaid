@@ -23,7 +23,7 @@ header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-ra
 .screen.on{display:block}
 /* home */
 .idcard{margin-top:70px;height:150px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,#1a4fd0,#1e8be8 60%,#4cc0f5);box-shadow:0 8px 24px #0004}
-.idcard .av{position:absolute;left:14px;top:14px;width:52px;height:52px;border-radius:50%;background:#000;border:2px solid #5aa2ff}
+.idcard .av{position:absolute;left:14px;top:14px;width:52px;height:52px;border-radius:50%;background:#000 center/cover no-repeat;border:2px solid #5aa2ff}
 .idcard .t{position:absolute;left:14px;bottom:30px;font-weight:700;font-size:14px}
 .idcard .n{position:absolute;left:14px;bottom:12px;font-size:14px;font-weight:400}
 .idcard .plus{position:absolute;right:56px;top:18px;display:grid;grid-template-columns:repeat(4,12px);gap:6px;opacity:.5;font-weight:700;font-size:16px;line-height:12px}
@@ -35,12 +35,14 @@ header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-ra
 .inp:focus{border-color:#2a8cff;box-shadow:0 0 0 2px #2a8cff55}
 .row{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
 .big{font-size:34px;font-weight:700;text-align:center;margin:6px 0 14px;letter-spacing:-.01em}
-.ph{width:96px;height:96px;border-radius:50%;background:#000;border:2px solid #fff;margin:0 auto 20px}
+.ph{width:96px;height:96px;border-radius:50%;background:#000 center/cover no-repeat;border:2px solid #fff;margin:0 auto 20px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .btn{height:40px;border:0;border-radius:8px;background:#3d3a98;color:#fff;font:600 10px Montserrat,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0003}
 /* pass */
 #pass{text-align:center;padding-bottom:0}#pass.on{display:flex;flex-direction:column}
-#pass .av{width:clamp(110px,22vh,164px);height:clamp(110px,22vh,164px);flex-shrink:0;border-radius:50%;background:#000;margin:0 auto 20px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66;transform:translateY(10px)}
+.demo-label{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.08em;background:#ffffffdd;color:#3d3a98;border-radius:99px;padding:4px 9px}
+#pass>.demo-label{position:absolute}
+#pass .av{width:clamp(110px,22vh,164px);height:clamp(110px,22vh,164px);flex-shrink:0;border-radius:50%;background:#000 center/cover no-repeat;margin:0 auto 20px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66;transform:translateY(10px)}
 #pass p{font-size:13px;margin-bottom:11px;font-weight:400;transform:translateY(10px)}
 #pass .meta{transform:translateY(10px)}
 #pass b{font-weight:700}
@@ -88,11 +90,13 @@ nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
     </div>
     <div class="big" id="big">Ingen ålder</div>
     <div class="ph"></div>
-    <div class="btns"><button class="btn" id="save">Spara Ändringar</button><button class="btn">Nytt Foto</button></div>
+    <div class="btns"><button class="btn" id="save">Spara Ändringar</button><button class="btn" id="newPhoto" type="button">Nytt Foto</button></div>
+    <input id="photoInput" type="file" accept="image/*" hidden>
   </section>
 
   <section class="screen" id="pass">
     <canvas id="pc"></canvas>
+    <div class="demo-label">DEMO · NOT VALID ID</div>
     <div class="av"></div>
     <p>Giltigt t o m: <b id="vd">2029-02-03</b></p>
     <p>Efternamn: <b id="vl">Dömd</b></p>
@@ -120,7 +124,15 @@ nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
 <script>
 const $=id=>document.getElementById(id);
 const state={fn:'Åklagaren',ln:'Dömd',pn:'2000-0000',age:'25'};
+let profilePhoto=localStorage.getItem('frejinator_demo_photo')||'';
 let timer=null,raf=null;
+
+function applyProfilePhoto(){
+  document.querySelectorAll('.idcard .av,.ph,#pass .av').forEach(el=>{
+    el.style.backgroundImage=profilePhoto?'url("'+profilePhoto+'")':'none';
+  });
+}
+applyProfilePhoto();
 const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
 
 function show(name){
@@ -144,6 +156,48 @@ $('back').onclick=()=>show('home');
 $('card').onclick=()=>show('pass');
 $('more').onclick=()=>show('settings');
 $('age').addEventListener('input',()=>{$('big').textContent=$('age').value.trim()?$('age').value.trim()+' år':'Ingen ålder'});
+$('newPhoto').onclick=()=>$('photoInput').click();
+$('photoInput').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){
+    alert('Välj en bildfil.');
+    event.target.value='';
+    return;
+  }
+  if(file.size>8*1024*1024){
+    alert('Bilden är för stor. Välj en bild under 8 MB.');
+    event.target.value='';
+    return;
+  }
+  const reader=new FileReader();
+  reader.onerror=()=>alert('Bilden kunde inte läsas. Försök igen.');
+  reader.onload=()=>{
+    const image=new Image();
+    image.onerror=()=>alert('Bilden kunde inte öppnas. Prova en annan bild.');
+    image.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const size=512;
+      canvas.width=size;canvas.height=size;
+      const ctx=canvas.getContext('2d');
+      const crop=Math.min(image.width,image.height);
+      const sx=(image.width-crop)/2,sy=(image.height-crop)/2;
+      ctx.drawImage(image,sx,sy,crop,crop,0,0,size,size);
+      const compressed=canvas.toDataURL('image/jpeg',0.84);
+      try{
+        localStorage.setItem('frejinator_demo_photo',compressed);
+        profilePhoto=compressed;
+        applyProfilePhoto();
+        alert('Profilbilden har sparats på den här enheten.');
+      }catch(error){
+        alert('Bilden kunde inte sparas. Prova en mindre bild eller frigör lagringsutrymme.');
+      }
+      event.target.value='';
+    };
+    image.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+});
 $('save').onclick=()=>{
   state.fn=$('fn').value.trim()||state.fn;
   state.ln=$('ln').value.trim()||state.ln;
