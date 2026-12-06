@@ -42,9 +42,6 @@ header .more{right:16px;width:24px;height:24px;border:1.5px solid #fff;border-ra
 #pass{text-align:center;padding-bottom:0}#pass.on{display:flex;flex-direction:column}
 .demo-label{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.08em;background:#ffffffdd;color:#3d3a98;border-radius:99px;padding:4px 9px}
 #pass>.demo-label{position:absolute}
-/* Hide any stray decorative bar inserted directly behind the profile photo. */
-#pass>div:not(.demo-label):not(.av):not(.panel){display:none!important}
-#pass hr,#pass .line,#pass .bar,#pass .progress,#pass .progress-bar{display:none!important}
 #pass .av{width:clamp(110px,22vh,164px);height:clamp(110px,22vh,164px);flex-shrink:0;border-radius:50%;background:#000 center/cover no-repeat;margin:0 auto 20px;border:1.5px solid #1c7fd0;box-shadow:0 0 18px #2a8cff66;transform:translateY(10px)}
 #pass p{font-size:13px;margin-bottom:11px;font-weight:400;transform:translateY(10px)}
 #pass .meta{transform:translateY(10px)}
@@ -99,7 +96,6 @@ nav button.on{color:#3d3a98}nav button.on svg{stroke:#3d3a98}
 
   <section class="screen" id="pass">
     <canvas id="pc"></canvas>
-    <div class="demo-label">DEMO · NOT VALID ID</div>
     <div class="av"></div>
     <p>Giltigt t o m: <b id="vd">2029-02-03</b></p>
     <p>Efternamn: <b id="vl">Dömd</b></p>
